@@ -1,4 +1,4 @@
-![Vero Cover](assets/images/vero-cover.gif)
+![Vero Cover](assets/images/vero-banner.png)
 
 <div align="center">
 
@@ -16,8 +16,8 @@
 
 <!-- 📦 JSR (Primary Distribution Platform) -->
 
-<a href="https://jsr.io/@tiagordebarros/vero">
-<img src="https://jsr.io/badges/%40tiagordebarros/vero" alt="JSR Version" />
+<a href="https://jsr.io/@tiagordebarros/vero@0.1.0-alpha.3">
+<img src="https://jsr.io/badges/%40tiagordebarros/vero@0.1.0-alpha.3" alt="JSR Version" />
 </a>
 
 <a href="https://jsr.io/@tiagordebarros/vero">
@@ -53,7 +53,7 @@
 
 <!-- 🧠 Runtime Support -->
 
-<img src="https://img.shields.io/badge/Runtime-Deno%20%7C%20Node%20%7C%20Bun%20%7C%20Browser-6366f1?logo=javascript&logoColor=white" alt="Runtime Support" />
+<img src="https://img.shields.io/badge/Runtime-Deno%20%7C%20Node%20%7C%20Bun%20%7C%20Workers%20%7C%20Browsers-6366f1?logo=javascript&logoColor=white" alt="Runtime Support" />
 
 <!-- 🟦 Language -->
 
@@ -89,7 +89,7 @@
 
 <div align="center">
 
-[![Watch the demo](https://img.youtube.com/vi/r9H7T-_UTZI/maxresdefault.jpg)](https://www.youtube.com/watch?v=r9H7T-_UTZI)
+[![Watch the demo](https://img.youtube.com/vi/r9H7T-_UTZI/hqdefault.jpg)](https://www.youtube.com/watch?v=r9H7T-_UTZI)
 
 </div>
 
@@ -132,11 +132,36 @@ Vero is a **visual debugger for development**.
 
 ```bash
 # Deno
-deno add @tiagordebarros/vero
+deno add jsr:@tiagordebarros/vero
 ```
 
 ```bash
-# Node
+# pnpm
+pnpm i jsr:@tiagordebarros/vero
+```
+
+```bash
+# pnpm (using pnpm 10.8 or older)
+pnpm dlx jsr add @tiagordebarros/vero
+```
+
+```bash
+# Yarn
+yarn add jsr:@tiagordebarros/vero
+```
+
+```bash
+# Yarn (using Yarn 4.8 or older)
+yarn dlx jsr add @tiagordebarros/vero
+```
+
+```bash
+# vlt
+vlt install jsr:@tiagordebarros/vero
+```
+
+```bash
+# npm
 npx jsr add @tiagordebarros/vero
 ```
 
@@ -237,6 +262,7 @@ Vero works identically across:
 - 🦕 Deno
 - 🟢 Node.js
 - 🥟 Bun
+- ☁️ Cloudflare Workers
 - 🌐 Browsers
 
 No runtime hacks.\

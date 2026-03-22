@@ -160,3 +160,78 @@ export function sliceWithAnsi(
 
   return result;
 }
+
+/**
+ * Converts an ANSI-styled string into a browser-compatible array for console logging.
+ * Replaces ANSI codes with `%c` and generates the corresponding CSS styles.
+ *
+ * @param text - The ANSI-styled string.
+ * @returns An array where the first element is the formatted string and the rest are CSS style strings.
+ */
+export function parseAnsiToBrowser(text: string): string[] {
+  // deno-lint-ignore no-control-regex
+  const parts = text.split(/(\x1b\[[0-9;]*m)/);
+  let cssText = "";
+  const styles: string[] = [];
+
+  let isBold = false;
+  let isDim = false;
+  let isItalic = false;
+  let isUnderline = false;
+  let color = "";
+
+  for (const part of parts) {
+    if (!part) continue;
+
+    if (part.startsWith("\x1b[")) {
+      const code = part.replace("\x1b[", "").replace("m", "");
+      if (code === "0") {
+        isBold = false;
+        isDim = false;
+        isItalic = false;
+        isUnderline = false;
+        color = "";
+      } else if (code === "1") {
+        isBold = true;
+      } else if (code === "2") {
+        isDim = true;
+      } else if (code === "3") {
+        isItalic = true;
+      } else if (code === "4") {
+        isUnderline = true;
+      } else if (code === "22") {
+        isBold = false;
+        isDim = false;
+      } else if (code === "23") {
+        isItalic = false;
+      } else if (code === "24") {
+        isUnderline = false;
+      } else if (code === "39") {
+        color = "";
+      } else if (code.startsWith("38;2;")) {
+        const [, , r, g, b] = code.split(";");
+        color = `rgb(${r}, ${g}, ${b})`;
+      } else if (code === "31") color = "red";
+      else if (code === "32") color = "green";
+      else if (code === "33") color = "yellow";
+      else if (code === "34") color = "blue";
+      else if (code === "35") color = "magenta";
+      else if (code === "36") color = "cyan";
+      else if (code === "37") color = "white";
+      else if (code === "90") color = "gray";
+    } else {
+      cssText += `%c${part}`;
+
+      const currentStyles = [];
+      if (color) currentStyles.push(`color: ${color}`);
+      if (isBold) currentStyles.push("font-weight: bold");
+      if (isDim) currentStyles.push("opacity: 0.5");
+      if (isItalic) currentStyles.push("font-style: italic");
+      if (isUnderline) currentStyles.push("text-decoration: underline");
+
+      styles.push(currentStyles.join("; "));
+    }
+  }
+
+  return [cssText, ...styles];
+}

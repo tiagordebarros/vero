@@ -18,12 +18,24 @@ import {
   resetCounter,
   startTimer,
 } from "../performance/bench.ts";
+import { isBrowser } from "../utils/env.ts";
 import { getTerminalWidth } from "../utils/terminal.ts";
+import { parseAnsiToBrowser } from "../utils/text.ts";
 import { getTimestamp } from "../utils/time.ts";
 import { ICONS } from "../constants/icons.ts";
 import { SMALL_SCREEN_THRESHOLD } from "../constants/defaults.ts";
 import type { LoggerConfig } from "../types/index.ts";
 import { mergeConfig } from "./config.ts";
+
+type ConsoleStream = "log" | "info" | "warn" | "debug" | "error";
+
+function out(text: string, stream: ConsoleStream = "log") {
+  if (isBrowser()) {
+    console[stream](...parseAnsiToBrowser(text));
+  } else {
+    console[stream](text);
+  }
+}
 
 let groupIndentLevel = 0;
 
@@ -69,7 +81,7 @@ let groupIndentLevel = 0;
  * logger.time("database");
  * await queryDatabase();
  * logger.timeEnd("database");
- * // "database       ■■■■······  42.3ms"
+ * // "database  ◷  ■■■■······  42.3ms"
  * ```
  */
 export class Vero {
@@ -96,7 +108,7 @@ export class Vero {
     level: string,
     colorFn: (t: string) => string,
     args: unknown[],
-    stream: "stdout" | "stderr" = "stdout",
+    stream: ConsoleStream = "log",
   ) {
     const terminalWidth = getTerminalWidth();
 
@@ -114,11 +126,7 @@ export class Vero {
 
       const output = createLogCard(level, ansi.bold(colorFn(badge)), message);
 
-      if (stream === "stderr") {
-        console.error(output);
-      } else {
-        console.log(output);
-      }
+      out(output, stream);
       return;
     }
 
@@ -144,11 +152,7 @@ export class Vero {
 
     const finalLog = parts.join("  ");
 
-    if (stream === "stderr") {
-      console.error(finalLog);
-    } else {
-      console.log(finalLog);
-    }
+    out(finalLog, stream);
   }
 
   /**
@@ -187,7 +191,7 @@ export class Vero {
     const coloredArgs = args.map((arg) =>
       typeof arg === "string" ? vero.info(arg) : arg
     );
-    this.print(icon, vero.info, coloredArgs);
+    this.print(icon, vero.info, coloredArgs, "info");
   }
 
   /**
@@ -225,7 +229,7 @@ export class Vero {
     const coloredArgs = args.map((arg) =>
       typeof arg === "string" ? vero.warn(arg) : arg
     );
-    this.print(icon, vero.warn, coloredArgs);
+    this.print(icon, vero.warn, coloredArgs, "warn");
   }
 
   /**
@@ -247,7 +251,7 @@ export class Vero {
     const coloredArgs = args.map((arg) =>
       typeof arg === "string" ? vero.error(arg) : arg
     );
-    this.print(icon, vero.error, coloredArgs, "stderr");
+    this.print(icon, vero.error, coloredArgs, "error");
   }
 
   /**
@@ -266,7 +270,7 @@ export class Vero {
     const coloredArgs = args.map((arg) =>
       typeof arg === "string" ? ansi.dim(arg) : arg
     );
-    this.print(icon, ansi.dim, coloredArgs);
+    this.print(icon, ansi.dim, coloredArgs, "debug");
   }
 
   /**
@@ -294,7 +298,7 @@ export class Vero {
    * ```
    */
   br() {
-    console.log("");
+    out("");
   }
 
   /**
@@ -310,7 +314,7 @@ export class Vero {
    */
   hr() {
     const terminalWidth = getTerminalWidth();
-    console.log(ansi.dim(ansi.gray("─".repeat(terminalWidth))));
+    out(ansi.dim(ansi.gray("─".repeat(terminalWidth))));
   }
 
   /**
@@ -345,7 +349,7 @@ export class Vero {
       return;
     }
 
-    console.log(createTable(data));
+    out(createTable(data));
   }
 
   /**
@@ -625,7 +629,7 @@ export class Vero {
     const copilotColor = ansi.hex("#6f90ff");
 
     this.hr();
-    console.log(
+    out(
       "  " +
         ghColor("GitHub") +
         " " +
@@ -633,10 +637,12 @@ export class Vero {
         ansi.dim(ansi.gray(" CLI Challenge 2026")),
     );
 
-    console.log(
+    out(
       "  " +
         ansi.italic(
-          ansi.gray("Generated with AI assistance,\n  refined by human craft."),
+          ansi.gray(
+            "“The best way to predict the future is to invent it.”",
+          ),
         ),
     );
 
@@ -655,7 +661,7 @@ export class Vero {
    * ```ts
    * logger.h1("Application Name");
    * // ╔══════════════════╗
-   * // ║  Application Name ║
+   * // ║ Application Name ║
    * // ╚══════════════════╝
    * ```
    */
@@ -671,9 +677,9 @@ export class Vero {
       const textLine = color("║") + " " + text.padEnd(boxWidth - 4) + " " +
         color("║");
       const bottomBorder = color("╚" + "═".repeat(boxWidth - 2) + "╝");
-      console.log("\n" + topBorder);
-      console.log(textLine);
-      console.log(bottomBorder + "\n");
+      out("\n" + topBorder);
+      out(textLine);
+      out(bottomBorder + "\n");
     } else {
       const padding = 4;
       const boxWidth = text.length + padding * 2;
@@ -681,9 +687,9 @@ export class Vero {
       const textLine = color("║") + " ".repeat(padding) + text +
         " ".repeat(padding) + color("║");
       const bottomBorder = color("╚" + "═".repeat(boxWidth) + "╝");
-      console.log("\n" + topBorder);
-      console.log(textLine);
-      console.log(bottomBorder + "\n");
+      out("\n" + topBorder);
+      out(textLine);
+      out(bottomBorder + "\n");
     }
   }
 
@@ -707,7 +713,7 @@ export class Vero {
     const title = ansi.bold(ansi.cyan(textUpper));
     const remainingSpace = Math.max(0, width - textUpper.length - 1);
     const divider = ansi.cyan("━".repeat(remainingSpace));
-    console.log(`\n${title} ${divider}`);
+    out(`\n${title} ${divider}`);
   }
 
   /**
@@ -726,7 +732,7 @@ export class Vero {
   h3(text: string) {
     const prefix = ansi.hex("#10b981")("▍");
     const title = ansi.bold(text);
-    console.log(`${prefix} ${title}`);
+    out(`${prefix} ${title}`);
   }
 
   /**
@@ -745,8 +751,8 @@ export class Vero {
    */
   h4(text: string) {
     const underline = ansi.dim("─".repeat(text.length));
-    console.log(text);
-    console.log(underline);
+    out(text);
+    out(underline);
   }
 
   /**
@@ -765,7 +771,7 @@ export class Vero {
   h5(text: string) {
     const textUpper = text.toUpperCase();
     const title = ansi.dim(textUpper + " >");
-    console.log(title);
+    out(title);
   }
 
   /**
@@ -784,7 +790,7 @@ export class Vero {
   h6(text: string) {
     const prefix = "› ";
     const title = ansi.dim(ansi.italic(text));
-    console.log(`${prefix}${title}`);
+    out(`${prefix}${title}`);
   }
 
   /**
@@ -831,15 +837,15 @@ export class Vero {
         const coloredArgs = allArgs.map((arg) =>
           typeof arg === "string" ? vero.error(arg) : arg
         );
-        this.print(icon, vero.error, coloredArgs, "stderr");
+        this.print(icon, vero.error, coloredArgs, "error");
       } else {
         const coloredArgs = message.map((arg) =>
           typeof arg === "string" ? vero.error(arg) : arg
         );
-        this.print(icon, vero.error, coloredArgs, "stderr");
+        this.print(icon, vero.error, coloredArgs, "error");
 
         if (stackLines.length > 0) {
-          console.error(ansi.dim(ansi.gray(stackLines.join("\n"))));
+          out(ansi.dim(ansi.gray(stackLines.join("\n"))), "error");
         }
       }
     }
@@ -930,7 +936,7 @@ export class Vero {
       }
 
       if (stackLines.length > 0) {
-        console.log(ansi.dim(ansi.gray(stackLines.join("\n"))));
+        out(ansi.dim(ansi.gray(stackLines.join("\n"))));
       }
     }
   }
