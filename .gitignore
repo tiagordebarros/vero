@@ -80,3 +80,10 @@ examples/*
 !examples/2-demo-all-methods-vero.ts
 !examples/3-script-vanilla.ts
 !examples/3-script-vero.ts
+
+# -----------------------------------------------------------------------------
+# Playground & Multi-runtime
+# -----------------------------------------------------------------------------
+.wrangler/
+playground/.wrangler/
+playground/dist/
