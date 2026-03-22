@@ -18,12 +18,30 @@ import {
   resetCounter,
   startTimer,
 } from "../performance/bench.ts";
+import { isBrowser } from "../utils/env.ts";
 import { getTerminalWidth } from "../utils/terminal.ts";
+import { parseAnsiToBrowser } from "../utils/text.ts";
 import { getTimestamp } from "../utils/time.ts";
 import { ICONS } from "../constants/icons.ts";
 import { SMALL_SCREEN_THRESHOLD } from "../constants/defaults.ts";
 import type { LoggerConfig } from "../types/index.ts";
 import { mergeConfig } from "./config.ts";
+
+function outLog(text: string) {
+  if (isBrowser()) {
+    console.log(...parseAnsiToBrowser(text));
+  } else {
+    console.log(text);
+  }
+}
+
+function outError(text: string) {
+  if (isBrowser()) {
+    console.error(...parseAnsiToBrowser(text));
+  } else {
+    console.error(text);
+  }
+}
 
 let groupIndentLevel = 0;
 
@@ -69,7 +87,7 @@ let groupIndentLevel = 0;
  * logger.time("database");
  * await queryDatabase();
  * logger.timeEnd("database");
- * // "database       ■■■■······  42.3ms"
+ * // "database  ◷  ■■■■······  42.3ms"
  * ```
  */
 export class Vero {
@@ -115,9 +133,9 @@ export class Vero {
       const output = createLogCard(level, ansi.bold(colorFn(badge)), message);
 
       if (stream === "stderr") {
-        console.error(output);
+        outError(output);
       } else {
-        console.log(output);
+        outLog(output);
       }
       return;
     }
@@ -145,9 +163,9 @@ export class Vero {
     const finalLog = parts.join("  ");
 
     if (stream === "stderr") {
-      console.error(finalLog);
+      outError(finalLog);
     } else {
-      console.log(finalLog);
+      outLog(finalLog);
     }
   }
 
@@ -294,7 +312,7 @@ export class Vero {
    * ```
    */
   br() {
-    console.log("");
+    outLog("");
   }
 
   /**
@@ -310,7 +328,7 @@ export class Vero {
    */
   hr() {
     const terminalWidth = getTerminalWidth();
-    console.log(ansi.dim(ansi.gray("─".repeat(terminalWidth))));
+    outLog(ansi.dim(ansi.gray("─".repeat(terminalWidth))));
   }
 
   /**
@@ -345,7 +363,7 @@ export class Vero {
       return;
     }
 
-    console.log(createTable(data));
+    outLog(createTable(data));
   }
 
   /**
@@ -625,7 +643,7 @@ export class Vero {
     const copilotColor = ansi.hex("#6f90ff");
 
     this.hr();
-    console.log(
+    outLog(
       "  " +
         ghColor("GitHub") +
         " " +
@@ -633,10 +651,12 @@ export class Vero {
         ansi.dim(ansi.gray(" CLI Challenge 2026")),
     );
 
-    console.log(
+    outLog(
       "  " +
         ansi.italic(
-          ansi.gray("Generated with AI assistance,\n  refined by human craft."),
+          ansi.gray(
+            "“The best way to predict the future is to invent it.”",
+          ),
         ),
     );
 
@@ -655,7 +675,7 @@ export class Vero {
    * ```ts
    * logger.h1("Application Name");
    * // ╔══════════════════╗
-   * // ║  Application Name ║
+   * // ║ Application Name ║
    * // ╚══════════════════╝
    * ```
    */
@@ -671,9 +691,9 @@ export class Vero {
       const textLine = color("║") + " " + text.padEnd(boxWidth - 4) + " " +
         color("║");
       const bottomBorder = color("╚" + "═".repeat(boxWidth - 2) + "╝");
-      console.log("\n" + topBorder);
-      console.log(textLine);
-      console.log(bottomBorder + "\n");
+      outLog("\n" + topBorder);
+      outLog(textLine);
+      outLog(bottomBorder + "\n");
     } else {
       const padding = 4;
       const boxWidth = text.length + padding * 2;
@@ -681,9 +701,9 @@ export class Vero {
       const textLine = color("║") + " ".repeat(padding) + text +
         " ".repeat(padding) + color("║");
       const bottomBorder = color("╚" + "═".repeat(boxWidth) + "╝");
-      console.log("\n" + topBorder);
-      console.log(textLine);
-      console.log(bottomBorder + "\n");
+      outLog("\n" + topBorder);
+      outLog(textLine);
+      outLog(bottomBorder + "\n");
     }
   }
 
@@ -707,7 +727,7 @@ export class Vero {
     const title = ansi.bold(ansi.cyan(textUpper));
     const remainingSpace = Math.max(0, width - textUpper.length - 1);
     const divider = ansi.cyan("━".repeat(remainingSpace));
-    console.log(`\n${title} ${divider}`);
+    outLog(`\n${title} ${divider}`);
   }
 
   /**
@@ -726,7 +746,7 @@ export class Vero {
   h3(text: string) {
     const prefix = ansi.hex("#10b981")("▍");
     const title = ansi.bold(text);
-    console.log(`${prefix} ${title}`);
+    outLog(`${prefix} ${title}`);
   }
 
   /**
@@ -745,8 +765,8 @@ export class Vero {
    */
   h4(text: string) {
     const underline = ansi.dim("─".repeat(text.length));
-    console.log(text);
-    console.log(underline);
+    outLog(text);
+    outLog(underline);
   }
 
   /**
@@ -765,7 +785,7 @@ export class Vero {
   h5(text: string) {
     const textUpper = text.toUpperCase();
     const title = ansi.dim(textUpper + " >");
-    console.log(title);
+    outLog(title);
   }
 
   /**
@@ -784,7 +804,7 @@ export class Vero {
   h6(text: string) {
     const prefix = "› ";
     const title = ansi.dim(ansi.italic(text));
-    console.log(`${prefix}${title}`);
+    outLog(`${prefix}${title}`);
   }
 
   /**
@@ -839,7 +859,7 @@ export class Vero {
         this.print(icon, vero.error, coloredArgs, "stderr");
 
         if (stackLines.length > 0) {
-          console.error(ansi.dim(ansi.gray(stackLines.join("\n"))));
+          outError(ansi.dim(ansi.gray(stackLines.join("\n"))));
         }
       }
     }
@@ -930,7 +950,7 @@ export class Vero {
       }
 
       if (stackLines.length > 0) {
-        console.log(ansi.dim(ansi.gray(stackLines.join("\n"))));
+        outLog(ansi.dim(ansi.gray(stackLines.join("\n"))));
       }
     }
   }
