@@ -1,14 +1,14 @@
 {
-    "type": "module",
-    "scripts": {
-        "deno": "deno run -A deno.ts",
-        "node": "node node.mjs",
-        "bun": "bun bun.ts",
-        "worker": "npx wrangler dev worker.ts",
-        "vite": "vite"
-    },
-    "devDependencies": {
-        "vite": "^8.0.0",
-        "wrangler": "^4.67.0"
-    }
+  "type": "module",
+  "scripts": {
+    "deno": "deno run -A deno.ts",
+    "node": "node node.mjs",
+    "bun": "bun bun.ts",
+    "worker": "npx wrangler dev worker.ts",
+    "vite": "vite"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0",
+    "wrangler": "^4.67.0"
+  }
 }
