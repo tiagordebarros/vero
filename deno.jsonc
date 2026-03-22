@@ -2,7 +2,7 @@
   "name": "@tiagordebarros/vero",
   "description": "Beautiful and simple visual debugger.",
   "author": "Tiago Ribeiro de Barros <tiago@parceirosdenegocio.com>",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "license": "MIT",
   "tasks": {
     "lint": "deno lint"
@@ -20,9 +20,10 @@
   "fmt": {
     "useTabs": false,
     "lineWidth": 80,
-    "indentWidth": 2
+    "indentWidth": 2,
+    "exclude": ["playground/", "specs/"]
   },
   "lint": {
-    "exclude": ["docs/", "specs/", "examples/"]
+    "exclude": ["docs/", "specs/", "examples/", "playground/"]
   }
 }
