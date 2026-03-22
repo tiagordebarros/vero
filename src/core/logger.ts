@@ -27,19 +27,13 @@ import { SMALL_SCREEN_THRESHOLD } from "../constants/defaults.ts";
 import type { LoggerConfig } from "../types/index.ts";
 import { mergeConfig } from "./config.ts";
 
-function outLog(text: string) {
-  if (isBrowser()) {
-    console.log(...parseAnsiToBrowser(text));
-  } else {
-    console.log(text);
-  }
-}
+type ConsoleStream = "log" | "info" | "warn" | "debug" | "error";
 
-function outError(text: string) {
+function out(text: string, stream: ConsoleStream = "log") {
   if (isBrowser()) {
-    console.error(...parseAnsiToBrowser(text));
+    console[stream](...parseAnsiToBrowser(text));
   } else {
-    console.error(text);
+    console[stream](text);
   }
 }
 
@@ -114,7 +108,7 @@ export class Vero {
     level: string,
     colorFn: (t: string) => string,
     args: unknown[],
-    stream: "stdout" | "stderr" = "stdout",
+    stream: ConsoleStream = "log",
   ) {
     const terminalWidth = getTerminalWidth();
 
@@ -132,11 +126,7 @@ export class Vero {
 
       const output = createLogCard(level, ansi.bold(colorFn(badge)), message);
 
-      if (stream === "stderr") {
-        outError(output);
-      } else {
-        outLog(output);
-      }
+      out(output, stream);
       return;
     }
 
@@ -162,11 +152,7 @@ export class Vero {
 
     const finalLog = parts.join("  ");
 
-    if (stream === "stderr") {
-      outError(finalLog);
-    } else {
-      outLog(finalLog);
-    }
+    out(finalLog, stream);
   }
 
   /**
@@ -205,7 +191,7 @@ export class Vero {
     const coloredArgs = args.map((arg) =>
       typeof arg === "string" ? vero.info(arg) : arg
     );
-    this.print(icon, vero.info, coloredArgs);
+    this.print(icon, vero.info, coloredArgs, "info");
   }
 
   /**
@@ -243,7 +229,7 @@ export class Vero {
     const coloredArgs = args.map((arg) =>
       typeof arg === "string" ? vero.warn(arg) : arg
     );
-    this.print(icon, vero.warn, coloredArgs);
+    this.print(icon, vero.warn, coloredArgs, "warn");
   }
 
   /**
@@ -265,7 +251,7 @@ export class Vero {
     const coloredArgs = args.map((arg) =>
       typeof arg === "string" ? vero.error(arg) : arg
     );
-    this.print(icon, vero.error, coloredArgs, "stderr");
+    this.print(icon, vero.error, coloredArgs, "error");
   }
 
   /**
@@ -284,7 +270,7 @@ export class Vero {
     const coloredArgs = args.map((arg) =>
       typeof arg === "string" ? ansi.dim(arg) : arg
     );
-    this.print(icon, ansi.dim, coloredArgs);
+    this.print(icon, ansi.dim, coloredArgs, "debug");
   }
 
   /**
@@ -312,7 +298,7 @@ export class Vero {
    * ```
    */
   br() {
-    outLog("");
+    out("");
   }
 
   /**
@@ -328,7 +314,7 @@ export class Vero {
    */
   hr() {
     const terminalWidth = getTerminalWidth();
-    outLog(ansi.dim(ansi.gray("─".repeat(terminalWidth))));
+    out(ansi.dim(ansi.gray("─".repeat(terminalWidth))));
   }
 
   /**
@@ -363,7 +349,7 @@ export class Vero {
       return;
     }
 
-    outLog(createTable(data));
+    out(createTable(data));
   }
 
   /**
@@ -643,7 +629,7 @@ export class Vero {
     const copilotColor = ansi.hex("#6f90ff");
 
     this.hr();
-    outLog(
+    out(
       "  " +
         ghColor("GitHub") +
         " " +
@@ -651,7 +637,7 @@ export class Vero {
         ansi.dim(ansi.gray(" CLI Challenge 2026")),
     );
 
-    outLog(
+    out(
       "  " +
         ansi.italic(
           ansi.gray(
@@ -691,9 +677,9 @@ export class Vero {
       const textLine = color("║") + " " + text.padEnd(boxWidth - 4) + " " +
         color("║");
       const bottomBorder = color("╚" + "═".repeat(boxWidth - 2) + "╝");
-      outLog("\n" + topBorder);
-      outLog(textLine);
-      outLog(bottomBorder + "\n");
+      out("\n" + topBorder);
+      out(textLine);
+      out(bottomBorder + "\n");
     } else {
       const padding = 4;
       const boxWidth = text.length + padding * 2;
@@ -701,9 +687,9 @@ export class Vero {
       const textLine = color("║") + " ".repeat(padding) + text +
         " ".repeat(padding) + color("║");
       const bottomBorder = color("╚" + "═".repeat(boxWidth) + "╝");
-      outLog("\n" + topBorder);
-      outLog(textLine);
-      outLog(bottomBorder + "\n");
+      out("\n" + topBorder);
+      out(textLine);
+      out(bottomBorder + "\n");
     }
   }
 
@@ -727,7 +713,7 @@ export class Vero {
     const title = ansi.bold(ansi.cyan(textUpper));
     const remainingSpace = Math.max(0, width - textUpper.length - 1);
     const divider = ansi.cyan("━".repeat(remainingSpace));
-    outLog(`\n${title} ${divider}`);
+    out(`\n${title} ${divider}`);
   }
 
   /**
@@ -746,7 +732,7 @@ export class Vero {
   h3(text: string) {
     const prefix = ansi.hex("#10b981")("▍");
     const title = ansi.bold(text);
-    outLog(`${prefix} ${title}`);
+    out(`${prefix} ${title}`);
   }
 
   /**
@@ -765,8 +751,8 @@ export class Vero {
    */
   h4(text: string) {
     const underline = ansi.dim("─".repeat(text.length));
-    outLog(text);
-    outLog(underline);
+    out(text);
+    out(underline);
   }
 
   /**
@@ -785,7 +771,7 @@ export class Vero {
   h5(text: string) {
     const textUpper = text.toUpperCase();
     const title = ansi.dim(textUpper + " >");
-    outLog(title);
+    out(title);
   }
 
   /**
@@ -804,7 +790,7 @@ export class Vero {
   h6(text: string) {
     const prefix = "› ";
     const title = ansi.dim(ansi.italic(text));
-    outLog(`${prefix}${title}`);
+    out(`${prefix}${title}`);
   }
 
   /**
@@ -851,15 +837,15 @@ export class Vero {
         const coloredArgs = allArgs.map((arg) =>
           typeof arg === "string" ? vero.error(arg) : arg
         );
-        this.print(icon, vero.error, coloredArgs, "stderr");
+        this.print(icon, vero.error, coloredArgs, "error");
       } else {
         const coloredArgs = message.map((arg) =>
           typeof arg === "string" ? vero.error(arg) : arg
         );
-        this.print(icon, vero.error, coloredArgs, "stderr");
+        this.print(icon, vero.error, coloredArgs, "error");
 
         if (stackLines.length > 0) {
-          outError(ansi.dim(ansi.gray(stackLines.join("\n"))));
+          out(ansi.dim(ansi.gray(stackLines.join("\n"))), "error");
         }
       }
     }
@@ -950,7 +936,7 @@ export class Vero {
       }
 
       if (stackLines.length > 0) {
-        outLog(ansi.dim(ansi.gray(stackLines.join("\n"))));
+        out(ansi.dim(ansi.gray(stackLines.join("\n"))));
       }
     }
   }
