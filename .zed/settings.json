@@ -16,6 +16,13 @@
           ]
         }
       }
+    },
+    "deno": {
+      "settings": {
+        "deno": {
+          "enable": true
+        }
+      }
     }
   },
   "languages": {
