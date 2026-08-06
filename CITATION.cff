@@ -6,8 +6,8 @@ authors:
     given-names: "Tiago"
     orcid: "[https://orcid.org/0000-0001-6823-3562](https://orcid.org/0000-0001-6823-3562)"
     email: "tiago@parceirosdenegocio.com"
-date-released: 2026-02-15
-version: "0.1.0"
+date-released: 2026-03-22
+version: "0.1.0-alpha.3"
 repository-code: "[https://github.com/tiagordebarros/vero](https://github.com/tiagordebarros/vero)"
 license: MIT
 keywords:
