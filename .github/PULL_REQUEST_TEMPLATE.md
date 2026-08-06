@@ -1,5 +1,3 @@
-# Vero Pull Request
-
 ## Description
 
 Please include a clear summary of the change and which issue is fixed.
